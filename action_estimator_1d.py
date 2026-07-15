@@ -22,7 +22,6 @@ class ActionEstimator1D:
     def make_time_grid(self, n_t=100):
         """
         Создает равномерную сетку времени:
-        t = [ta, ..., tb]
         """
         if n_t < 2:
             raise ValueError("В сетке времени должно быть хотя бы 2 точки")
@@ -32,9 +31,6 @@ class ActionEstimator1D:
     def make_position_grid(self, n_x=100, x_min=None, x_max=None):
         """
         Создает равномерную сетку координат x.
-
-        По умолчанию берем отрезок между xa и xb. Для свободной частицы это
-        дает сетку, на которой прямая траектория хорошо разрешена.
         """
         if n_x < 2:
             raise ValueError("В сетке координат должно быть хотя бы 2 точки")
@@ -50,8 +46,7 @@ class ActionEstimator1D:
 
     def classical_path_free(self, t):
         """
-        Аналитическая классическая траектория свободной частицы.
-        Для свободной частицы это прямая.
+        Аналитическая классическая траектория свободной частицы
         """
         return self.xa + (self.xb - self.xa) * (t - self.ta) / (self.tb - self.ta)
 
@@ -73,13 +68,7 @@ class ActionEstimator1D:
 
     def discrete_action_free(self, x, t):
         """
-        Дискретное действие свободной частицы:
-
-        S = integral m/2 * x_dot^2 dt
-
-        Приближенно:
-
-        S ~= m/2 * sum((x[i+1] - x[i])^2 / (t[i+1] - t[i]))
+        Дискретное действие свободной частицы
         """
         dt = np.diff(t)
         dx = np.diff(x)
@@ -103,7 +92,6 @@ class ActionEstimator1D:
     def discrete_action(self, x, t):
         """
         Общий метод для дискретного действия.
-        Выбирает формулу в зависимости от системы.
         """
         if self.system == "free":
             return self.discrete_action_free(x, t)
@@ -112,8 +100,6 @@ class ActionEstimator1D:
     def analytic_action_free(self):
         """
         Аналитическое действие свободной частицы:
-
-        S = m/2 * (xb - xa)^2 / (tb - ta)
         """
         return 0.5 * self.m * (self.xb - self.xa) ** 2 / (self.tb - self.ta)
 
@@ -150,11 +136,6 @@ class ActionEstimator1D:
     def find_best_grid_path(self, n_t=100, n_x=100, x_min=None, x_max=None):
         """
         Ищет лучшую траекторию на сетке n_t x n_x.
-
-        На каждом внутреннем значении времени разрешены только n_x значений x.
-        Полный перебор всех траекторий был бы n_x ** (n_t - 2), поэтому здесь
-        используется динамическое программирование: для каждой точки сетки
-        храним минимальное действие пути, который приходит в эту точку.
         """
         t = self.make_time_grid(n_t)
         x_grid = self.make_position_grid(n_x, x_min=x_min, x_max=x_max)
